@@ -1,24 +1,31 @@
-
 import "dotenv/config";
 import express from "express";
 import cors from "cors";
 import connectDB from "./config/db.js";
+import authRoutes from "./routes/authRoutes.js";
 
+// Initialize Express application
 const app = express();
 
+// Middleware
 app.use(cors());
 app.use(express.json());
+
+// Health check root route
+app.get("/", (req, res) => {
+  res.send("Clearance API is running");
+});
+
+// Mount Authentication routes at /api/auth
+app.use("/api/auth", authRoutes);
 
 // MongoDB Connection and Server Start
 const startServer = async () => {
   try {
+    // Connect to MongoDB
     await connectDB();
 
-    app.get("/", (req, res) => {
-      res.send("Clearance API is running");
-    });
-
-    const PORT = process.env.PORT || 9119;
+    const PORT = process.env.PORT || 5000;
 
     app.listen(PORT, () => {
       console.log(`Server running on port ${PORT}`);
@@ -29,4 +36,5 @@ const startServer = async () => {
   }
 };
 
+// Start the server
 startServer();
