@@ -3,6 +3,7 @@ import express from "express";
 import cors from "cors";
 import connectDB from "./config/db.js";
 import authRoutes from "./routes/authRoutes.js";
+import applicationRoutes from "./routes/applicationRoutes.js";
 
 // Initialize Express application
 const app = express();
@@ -18,6 +19,7 @@ app.get("/", (req, res) => {
 
 // Mount Authentication routes at /api/auth
 app.use("/api/auth", authRoutes);
+app.use("/api/applications", applicationRoutes);
 
 // MongoDB Connection and Server Start
 const startServer = async () => {
