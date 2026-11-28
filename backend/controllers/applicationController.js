@@ -190,3 +190,84 @@ export const applyForClearance = async (req, res) => {
     activeSubmissions.delete(studentKey);
   }
 };
+
+/**
+ * @desc    Get the logged-in student's clearance application and department approvals
+ * @route   GET /api/applications/my
+ * @access  Private (Student only)
+ */
+export const getMyApplication = async (req, res) => {
+  // Identify the logged-in student strictly from req.user (set by protect middleware)
+  if (!req.user || !req.user._id) {
+    return res.status(401).json({
+      success: false,
+      message: "Not authorized, user no longer exists",
+    });
+  }
+
+  if (req.user.role !== "student") {
+    return res.status(403).json({
+      success: false,
+      message: `Access denied. Role '${req.user.role}' is not authorized to access this resource`,
+    });
+  }
+
+  try {
+    // Find the student's clearance application (latest one if multiple exist)
+    const application = await ClearanceApplication.findOne({
+      student: req.user._id,
+    })
+      .sort({ createdAt: -1 })
+      .select("_id status submittedAt createdAt updatedAt")
+      .lean();
+
+    // Return 404 if the student has not submitted an application yet
+    if (!application) {
+      return res.status(404).json({
+        success: false,
+        message: "No application found",
+      });
+    }
+
+    // Retrieve existing department approval records for this application
+    // Only select the required non-sensitive fields: department, status, remarks
+    const approvalRecords = await DepartmentApproval.find({
+      application: application._id,
+    })
+      .select("department status remarks -_id")
+      .lean();
+
+    // Format approvals cleanly and order them by the standard department list
+    const approvals = approvalRecords
+      .map((approval) => ({
+        department: approval.department,
+        status: approval.status,
+        remarks: approval.remarks ?? "",
+      }))
+      .sort(
+        (a, b) =>
+          DEPARTMENTS.indexOf(a.department) - DEPARTMENTS.indexOf(b.department)
+      );
+
+    return res.status(200).json({
+      success: true,
+      message: "Application retrieved successfully",
+      data: {
+        application: {
+          _id: application._id,
+          status: application.status,
+          submittedAt: application.submittedAt,
+          createdAt: application.createdAt,
+          updatedAt: application.updatedAt,
+        },
+        approvals,
+      },
+    });
+  } catch (error) {
+    console.error("Get My Application Error:", error.message);
+    return res.status(500).json({
+      success: false,
+      message: "Server error occurred while retrieving clearance application",
+    });
+  }
+};
