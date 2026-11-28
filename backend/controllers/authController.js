@@ -30,8 +30,7 @@ const formatSafeUser = (user) => ({
  */
 export const register = async (req, res) => {
   try {
-    const { name, email, password, role, registrationNo, department } =
-      req.body || {};
+    const { name, email, password, registrationNo } = req.body || {};
 
     // 1. Validate required basic fields
     if (!name || !name.trim() || !email || !email.trim() || !password) {
@@ -58,52 +57,16 @@ export const register = async (req, res) => {
       });
     }
 
-    // 3. Determine and validate user role
-    const assignedRole = role ? role.trim().toLowerCase() : "student";
-
-    if (!ALLOWED_ROLES.includes(assignedRole)) {
+    // 3. Enforce student role and validate student registration number
+    // Public registration ignores any client-supplied role or department
+    if (!registrationNo || registrationNo.trim() === "") {
       return res.status(400).json({
         success: false,
-        message: `Invalid role specified. Allowed roles are: ${ALLOWED_ROLES.join(", ")}`,
+        message: "Registration number is required for students",
       });
     }
 
-    // Public registration must not allow creating 'admin' accounts
-    if (assignedRole === "admin") {
-      return res.status(403).json({
-        success: false,
-        message:
-          "Registration as admin is not permitted through public registration",
-      });
-    }
-
-    // 4. Role-specific validation
-    if (assignedRole === "student") {
-      if (!registrationNo || registrationNo.trim() === "") {
-        return res.status(400).json({
-          success: false,
-          message: "Registration number is required for students",
-        });
-      }
-    }
-
-    if (assignedRole === "staff") {
-      if (!department || department.trim() === "") {
-        return res.status(400).json({
-          success: false,
-          message: "Department is required for staff members",
-        });
-      }
-
-      if (!ALLOWED_DEPARTMENTS.includes(department.trim())) {
-        return res.status(400).json({
-          success: false,
-          message: `Invalid department. Allowed departments are: ${ALLOWED_DEPARTMENTS.join(", ")}`,
-        });
-      }
-    }
-
-    // 5. Check if user with this email already exists
+    // 4. Check if user with this email already exists
     const existingUser = await User.findOne({ email: normalizedEmail });
 
     if (existingUser) {
@@ -113,18 +76,16 @@ export const register = async (req, res) => {
       });
     }
 
-    // 6. Create the user in MongoDB (password is hashed by Mongoose pre-save hook)
+    // 5. Create the user in MongoDB (password is hashed by Mongoose pre-save hook)
     const newUser = await User.create({
       name: name.trim(),
       email: normalizedEmail,
       password,
-      role: assignedRole,
-      registrationNo:
-        assignedRole === "student" ? registrationNo.trim() : undefined,
-      department: assignedRole === "staff" ? department.trim() : undefined,
+      role: "student",
+      registrationNo: registrationNo.trim(),
     });
 
-    // 7. Return success response without exposing password
+    // 6. Return success response without exposing password
     return res.status(201).json({
       success: true,
       message: "User registered successfully",
