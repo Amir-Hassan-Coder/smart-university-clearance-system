@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import DepartmentApproval from "../models/DepartmentApproval.js";
 
 /**
@@ -43,6 +44,129 @@ export const getPendingApprovals = async (req, res) => {
     return res.status(500).json({
       success: false,
       message: "Server error occurred while fetching pending approvals",
+    });
+  }
+};
+
+/**
+ * @desc    Review (approve or reject) a pending department approval
+ * @route   PATCH /api/review/:approvalId
+ * @access  Private (Staff only)
+ */
+export const reviewApproval = async (req, res) => {
+  try {
+    // 1. Identify the logged-in staff member's department from req.user
+    const staffDepartment = req.user?.department;
+
+    if (!staffDepartment) {
+      return res.status(400).json({
+        success: false,
+        message: "Staff department is not assigned to this user",
+      });
+    }
+
+    // 2. Validate approvalId format as a MongoDB ObjectId
+    const { approvalId } = req.params;
+    if (
+      !mongoose.isValidObjectId(approvalId) ||
+      !/^[0-9a-fA-F]{24}$/.test(approvalId)
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid approval ID format",
+      });
+    }
+
+    // 3. Validate decision and remarks from request body
+    const { decision, remarks } = req.body || {};
+    const cleanDecision = typeof decision === "string" ? decision.trim() : "";
+
+    if (!["approved", "rejected"].includes(cleanDecision)) {
+      return res.status(400).json({
+        success: false,
+        message: "Decision is required and must be 'approved' or 'rejected'",
+      });
+    }
+
+    if (remarks !== undefined && remarks !== null && typeof remarks !== "string") {
+      return res.status(400).json({
+        success: false,
+        message: "Remarks must be a string",
+      });
+    }
+
+    const trimmedRemarks = typeof remarks === "string" ? remarks.trim() : "";
+
+    if (cleanDecision === "rejected" && !trimmedRemarks) {
+      return res.status(400).json({
+        success: false,
+        message: "Remarks are required when rejecting an approval",
+      });
+    }
+
+    // 4. Find the approval to verify existence, department ownership, and pending status
+    const existingApproval = await DepartmentApproval.findById(approvalId);
+
+    if (!existingApproval) {
+      return res.status(404).json({
+        success: false,
+        message: "Department approval not found",
+      });
+    }
+
+    if (existingApproval.department !== staffDepartment) {
+      return res.status(403).json({
+        success: false,
+        message:
+          "Access denied. You can only review approvals belonging to your own department",
+      });
+    }
+
+    if (existingApproval.status !== "pending") {
+      return res.status(400).json({
+        success: false,
+        message: "This approval has already been reviewed",
+      });
+    }
+
+    // 5. Perform an atomic conditional update so concurrent requests cannot review twice
+    const updatedApproval = await DepartmentApproval.findOneAndUpdate(
+      {
+        _id: approvalId,
+        department: staffDepartment,
+        status: "pending",
+      },
+      {
+        $set: {
+          status: cleanDecision,
+          remarks: trimmedRemarks,
+          reviewedBy: req.user._id,
+          reviewedAt: new Date(),
+        },
+      },
+      {
+        returnDocument: "after",
+        runValidators: true,
+      }
+    );
+
+    if (!updatedApproval) {
+      return res.status(400).json({
+        success: false,
+        message: "This approval has already been reviewed",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Approval reviewed successfully",
+      data: updatedApproval,
+    });
+  } catch (error) {
+    console.error("Review Approval Error:", error.message);
+    return res.status(500).json({
+      success: false,
+      message: "Server error occurred while reviewing approval",
     });
   }
 };
