@@ -271,3 +271,107 @@ export const getMyApplication = async (req, res) => {
     });
   }
 };
+
+/**
+ * @desc    Submit a student response to a department information request
+ * @route   PATCH /api/applications/approvals/:approvalId/respond
+ * @access  Private (Student only)
+ */
+export const respondToApproval = async (req, res) => {
+  // Identify the logged-in student strictly from req.user (never from req.body)
+  if (!req.user || !req.user._id) {
+    return res.status(401).json({
+      success: false,
+      message: "Not authorized, user no longer exists",
+    });
+  }
+
+  if (req.user.role !== "student") {
+    return res.status(403).json({
+      success: false,
+      message: `Access denied. Role '${req.user.role}' is not authorized to access this resource`,
+    });
+  }
+
+  // Step 1: Validate that response is a non-empty string and trim whitespace
+  const { response } = req.body || {};
+  const trimmedResponse = typeof response === "string" ? response.trim() : "";
+
+  if (typeof response !== "string" || !trimmedResponse) {
+    return res.status(400).json({
+      success: false,
+      message: "Response is required and cannot be empty",
+    });
+  }
+
+  // Validate approvalId format before querying MongoDB
+  const { approvalId } = req.params;
+  if (
+    !mongoose.isValidObjectId(approvalId) ||
+    !/^[0-9a-fA-F]{24}$/.test(approvalId)
+  ) {
+    return res.status(400).json({
+      success: false,
+      message: "Invalid approval ID format",
+    });
+  }
+
+  try {
+    // Step 2: Find the approval and its associated clearance application
+    const approval = await DepartmentApproval.findById(approvalId);
+
+    if (!approval) {
+      return res.status(404).json({
+        success: false,
+        message: "Department approval not found",
+      });
+    }
+
+    const application = await ClearanceApplication.findById(
+      approval.application
+    ).select("student");
+
+    if (!application) {
+      return res.status(404).json({
+        success: false,
+        message: "Associated clearance application not found",
+      });
+    }
+
+    // Step 3: Verify that the logged-in student owns the application
+    if (application.student.toString() !== req.user._id.toString()) {
+      return res.status(403).json({
+        success: false,
+        message:
+          "Access denied. You are not authorized to respond to this approval",
+      });
+    }
+
+    // Step 4: Only allow responses when the status is 'information_required'
+    if (approval.status !== "information_required") {
+      return res.status(400).json({
+        success: false,
+        message:
+          "You can only respond to approvals with status 'information_required'",
+      });
+    }
+
+    // Step 5: Save the trimmed student response and reset status to pending
+    approval.studentResponse = trimmedResponse;
+    approval.status = "pending";
+    await approval.save();
+
+    // Step 6: Return the updated approval document
+    return res.status(200).json({
+      success: true,
+      message: "Response submitted successfully",
+      data: approval,
+    });
+  } catch (error) {
+    console.error("Respond To Approval Error:", error.message);
+    return res.status(500).json({
+      success: false,
+      message: "Server error occurred while submitting response",
+    });
+  }
+};

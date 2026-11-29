@@ -22,6 +22,10 @@ const departmentApprovalSchema = new mongoose.Schema(
       type: String,
       default: "",
     },
+    studentResponse: {
+      type: String,
+      default: "",
+    },
     reviewedBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
