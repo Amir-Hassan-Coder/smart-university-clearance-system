@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 import DEPARTMENTS from "../config/departments.js";
 import ClearanceApplication from "../models/ClearanceApplication.js";
 import DepartmentApproval from "../models/DepartmentApproval.js";
+import updateApplicationStatus from "../utils/updateApplicationStatus.js";
 
 // In-memory guard to prevent duplicate submissions from concurrent requests
 // by the same student within this server process.
@@ -360,6 +361,8 @@ export const respondToApproval = async (req, res) => {
     approval.studentResponse = trimmedResponse;
     approval.status = "pending";
     await approval.save();
+
+    await updateApplicationStatus(approval.application);
 
     // Step 6: Return the updated approval document
     return res.status(200).json({
