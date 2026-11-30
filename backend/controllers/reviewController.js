@@ -49,7 +49,7 @@ export const getPendingApprovals = async (req, res) => {
 };
 
 /**
- * @desc    Review (approve or reject) a pending department approval
+ * @desc    Review (approve, reject, or request information) a pending department approval
  * @route   PATCH /api/review/:approvalId
  * @access  Private (Staff only)
  */
@@ -81,10 +81,13 @@ export const reviewApproval = async (req, res) => {
     const { decision, remarks } = req.body || {};
     const cleanDecision = typeof decision === "string" ? decision.trim() : "";
 
-    if (!["approved", "rejected"].includes(cleanDecision)) {
+    const ALLOWED_DECISIONS = ["approved", "rejected", "information_required"];
+
+    if (!ALLOWED_DECISIONS.includes(cleanDecision)) {
       return res.status(400).json({
         success: false,
-        message: "Decision is required and must be 'approved' or 'rejected'",
+        message:
+          "Decision is required and must be 'approved', 'rejected', or 'information_required'",
       });
     }
 
@@ -97,10 +100,14 @@ export const reviewApproval = async (req, res) => {
 
     const trimmedRemarks = typeof remarks === "string" ? remarks.trim() : "";
 
-    if (cleanDecision === "rejected" && !trimmedRemarks) {
+    if (
+      ["rejected", "information_required"].includes(cleanDecision) &&
+      !trimmedRemarks
+    ) {
       return res.status(400).json({
         success: false,
-        message: "Remarks are required when rejecting an approval",
+        message:
+          "Remarks are required when rejecting an approval or requesting additional information",
       });
     }
 
@@ -170,3 +177,10 @@ export const reviewApproval = async (req, res) => {
     });
   }
 };
+
+
+
+
+
+git commit -m "Support information_required decision with mandatory remarks in reviewApproval"
+git push -u origin feature/jandal-info-required
