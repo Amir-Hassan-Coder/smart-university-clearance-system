@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import DepartmentApproval from "../models/DepartmentApproval.js";
+import updateApplicationStatus from "../utils/updateApplicationStatus.js";
 
 /**
  * @desc    Get pending department approvals for the logged-in staff member's department
@@ -156,6 +157,8 @@ export const reviewApproval = async (req, res) => {
         message: "This approval has already been reviewed",
       });
     }
+
+    await updateApplicationStatus(updatedApproval.application);
 
     return res.status(200).json({
       success: true,
