@@ -182,5 +182,5 @@ export const reviewApproval = async (req, res) => {
 
 
 
-git commit -m "Support information_required decision with mandatory remarks in reviewApproval"
-git push -u origin feature/jandal-info-required
+
+
