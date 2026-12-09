@@ -231,19 +231,22 @@ export const getMyApplication = async (req, res) => {
     }
 
     // Retrieve existing department approval records for this application
-    // Only select the required non-sensitive fields: department, status, remarks
+    // Only select the required non-sensitive fields: _id, department, status, remarks, studentResponse, reviewedAt
     const approvalRecords = await DepartmentApproval.find({
       application: application._id,
     })
-      .select("department status remarks -_id")
+      .select("_id department status remarks studentResponse reviewedAt")
       .lean();
 
     // Format approvals cleanly and order them by the standard department list
     const approvals = approvalRecords
       .map((approval) => ({
+        _id: approval._id,
         department: approval.department,
         status: approval.status,
         remarks: approval.remarks ?? "",
+        studentResponse: approval.studentResponse ?? "",
+        reviewedAt: approval.reviewedAt ?? null,
       }))
       .sort(
         (a, b) =>
