@@ -5,6 +5,8 @@ import { useAuth } from "./context/AuthContext.jsx";
 import HomePage from "./pages/HomePage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
 import RegisterPage from "./pages/RegisterPage.jsx";
+import StudentDashboardPage from "./pages/StudentDashboardPage.jsx";
+
 
 const pageStyles = {
   container: {
@@ -61,10 +63,6 @@ function PlaceholderPage({ heading }) {
   );
 }
 
-function StudentDashboardPlaceholder() {
-  return <PlaceholderPage heading="Student Dashboard" />;
-}
-
 function StaffReviewPlaceholder() {
   return <PlaceholderPage heading="Staff Review" />;
 }
@@ -85,7 +83,7 @@ function App() {
           path="/dashboard"
           element={
             <ProtectedRoute roles={["student"]}>
-              <StudentDashboardPlaceholder />
+              <StudentDashboardPage />
             </ProtectedRoute>
           }
         />
