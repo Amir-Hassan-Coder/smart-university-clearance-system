@@ -1,0 +1,21 @@
+/* Student Dashboard page rules (src/dashboard.css was not present yet) */
+
+.dashboard-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-5);
+  margin-bottom: var(--space-10);
+}
+
+.dashboard-title {
+  margin: 0;
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.dashboard-section {
+  margin-bottom: var(--space-10);
+}

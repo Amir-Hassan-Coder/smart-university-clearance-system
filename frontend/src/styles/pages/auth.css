@@ -1,0 +1,14 @@
+.auth-page {
+  min-height: 100vh;
+}
+
+.auth-card {
+  max-width: 400px;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+}
+
+.auth-subtitle {
+  font-size: var(--text-md);
+  color: var(--color-text-muted);
+}
