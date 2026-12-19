@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import RespondForm from "../components/RespondForm.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import api from "../services/api.js";
@@ -223,6 +224,12 @@ export default function StudentDashboardPage() {
     }
   }
 
+  const infoRequiredCount = DEPARTMENTS.filter(
+    (departmentName) =>
+      approvalsByDepartment.get(departmentName)?.status ===
+      "information_required"
+  ).length;
+
   return (
     <main className="dashboard-page">
       <div className="dashboard-container">
@@ -232,6 +239,15 @@ export default function StudentDashboardPage() {
             role="status"
           >
             Your clearance is complete
+          </div>
+        )}
+
+        {infoRequiredCount > 0 && (
+          <div
+            className="dashboard-banner dashboard-banner--warning"
+            role="alert"
+          >
+            {infoRequiredCount} department(s) need more information from you.
           </div>
         )}
 
@@ -277,6 +293,11 @@ export default function StudentDashboardPage() {
           <div className="department-grid">
             {DEPARTMENTS.map((departmentName) => {
               const approval = approvalsByDepartment.get(departmentName) || {};
+              const approvalStatus =
+                typeof approval.status === "string" && approval.status.trim()
+                  ? approval.status.trim()
+                  : "pending";
+              const isInfoRequired = approvalStatus === "information_required";
               const remarks =
                 typeof approval.remarks === "string"
                   ? approval.remarks.trim()
@@ -289,11 +310,13 @@ export default function StudentDashboardPage() {
               return (
                 <article
                   key={approval._id || departmentName}
-                  className="department-card"
+                  className={`department-card${
+                    isInfoRequired ? " department-card--info-required" : ""
+                  }`}
                 >
                   <div className="department-card-header">
                     <h3 className="department-name">{departmentName}</h3>
-                    <StatusBadge status={approval.status || "pending"} />
+                    <StatusBadge status={approvalStatus} />
                   </div>
 
                   {remarks && (
@@ -311,7 +334,19 @@ export default function StudentDashboardPage() {
                         Your response
                       </span>
                       <p className="department-note-text">{studentResponse}</p>
+                      {approvalStatus === "pending" && (
+                        <p className="department-response-status">
+                          Sent to {departmentName}, waiting for review
+                        </p>
+                      )}
                     </div>
+                  )}
+
+                  {isInfoRequired && (
+                    <RespondForm
+                      approval={approval}
+                      onSuccess={fetchApplication}
+                    />
                   )}
                 </article>
               );
