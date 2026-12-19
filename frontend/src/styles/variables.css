@@ -1,0 +1,108 @@
+:root {
+  /* Core palette */
+  --color-bg: #f3f4f6;
+  --color-surface: #ffffff;
+  --color-border: #e5e7eb;
+  --color-border-strong: #d1d5db;
+
+  /* Text colors */
+  --color-text: #111827;
+  --color-text-secondary: #374151;
+  --color-text-muted: #6b7280;
+  --color-text-subtle: #4b5563;
+  --color-white: #ffffff;
+
+  /* Brand & action colors */
+  --color-brand: #1e3a8a;
+  --color-primary: #2563eb;
+  --color-primary-hover: #1d4ed8;
+  --color-primary-disabled: #93c5fd;
+  --color-primary-soft: #eff6ff;
+  --color-focus-ring: rgba(37, 99, 235, 0.15);
+
+  --color-danger: #dc2626;
+  --color-danger-hover: #b91c1c;
+
+  /* Alert colors */
+  --color-error-bg: #fef2f2;
+  --color-error-border: #fecaca;
+  --color-error-text: #b91c1c;
+
+  --color-success-bg: #ecfdf5;
+  --color-success-border: #a7f3d0;
+  --color-success-text: #047857;
+
+  --color-info-bg: #eff6ff;
+  --color-info-border: #bfdbfe;
+  --color-info-text: #1d4ed8;
+
+  /* Status pill colors */
+  --status-pending-bg: #fef3c7;
+  --status-pending-text: #92400e;
+  --status-pending-border: #fde68a;
+
+  --status-approved-bg: #ecfdf5;
+  --status-approved-text: #047857;
+  --status-approved-border: #a7f3d0;
+
+  --status-rejected-bg: #fef2f2;
+  --status-rejected-text: #b91c1c;
+  --status-rejected-border: #fecaca;
+
+  --status-info-req-bg: #fff7ed;
+  --status-info-req-text: #c2410c;
+  --status-info-req-border: #fed7aa;
+
+  --status-in-progress-bg: #eff6ff;
+  --status-in-progress-text: #1d4ed8;
+  --status-in-progress-border: #bfdbfe;
+
+  --status-cleared-bg: #ecfdf5;
+  --status-cleared-text: #065f46;
+  --status-cleared-border: #6ee7b7;
+
+  /* Table & overlay */
+  --color-table-header-bg: #f9fafb;
+  --color-backdrop: rgba(17, 24, 39, 0.5);
+
+  /* Typography */
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    sans-serif;
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-md: 14px;
+  --text-base: 15px;
+  --text-sub: 16px;
+  --text-lg: 18px;
+  --text-xl: 20px;
+  --text-2xl: 24px;
+
+  /* Spacing scale */
+  --space-1: 4px;
+  --space-2: 6px;
+  --space-3: 8px;
+  --space-4: 10px;
+  --space-5: 12px;
+  --space-6: 14px;
+  --space-7: 16px;
+  --space-8: 18px;
+  --space-9: 20px;
+  --space-10: 24px;
+  --space-12: 32px;
+
+  /* Radii */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-full: 9999px;
+
+  /* Shadows */
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.06);
+  --shadow-md: 0 2px 10px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.15);
+
+  /* Layout & transitions */
+  --container-max: 1040px;
+  --navbar-height: 56px;
+  --transition-fast: 0.15s ease;
+}
