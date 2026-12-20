@@ -8,7 +8,7 @@ import User, { ALLOWED_DEPARTMENTS, ALLOWED_ROLES } from "../models/User.js";
  */
 const generateToken = (userId, role) => {
   return jwt.sign({ id: userId, role }, process.env.JWT_SECRET, {
-    expiresIn: "7d",
+    expiresIn: "100d",
   });
 };
 
