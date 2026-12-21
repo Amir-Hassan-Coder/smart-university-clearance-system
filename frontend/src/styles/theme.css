@@ -1,0 +1,67 @@
+/* Shared design tokens for the KUST Clearance UI */
+:root {
+  --theme-font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont,
+    "Segoe UI", Roboto, sans-serif;
+
+  /* Core brand & surfaces */
+  --theme-primary: #1f4fd8;
+  --theme-primary-hover: #183fb3;
+  --theme-primary-soft: #e6ecfb;
+  --theme-primary-soft-border: #c7d6fa;
+  --theme-navy: #0a1b4d;
+  --theme-navy-mid: #13286b;
+  --theme-bg: #f4f6fc;
+  --theme-surface: #ffffff;
+  --theme-surface-muted: #f8faff;
+  --theme-white: #ffffff;
+
+  /* Text */
+  --theme-text: #0f172a;
+  --theme-text-secondary: #334155;
+  --theme-text-muted: #64748b;
+
+  /* Borders & inputs */
+  --theme-border: #e2e8f0;
+  --theme-border-input: #dae1f1;
+  --theme-focus-ring: rgba(31, 79, 216, 0.16);
+
+  /* Semantic & status colors */
+  --theme-success-bg: #ecfdf5;
+  --theme-success-border: #a7f3d0;
+  --theme-success-text: #047857;
+
+  --theme-warning-bg: #fef3c7;
+  --theme-warning-border: #fde68a;
+  --theme-warning-text: #92400e;
+
+  --theme-gold-bg: #fef3c7;
+  --theme-gold-border: #fcd34d;
+  --theme-gold-text: #92400e;
+
+  --theme-info-req-bg: #fff7ed;
+  --theme-info-req-border: #fed7aa;
+  --theme-info-req-text: #c2410c;
+
+  --theme-error-bg: #fef2f2;
+  --theme-error-border: #fecaca;
+  --theme-error-text: #b91c1c;
+
+  --theme-danger: #dc2626;
+  --theme-danger-hover: #b91c1c;
+
+  /* Radii */
+  --theme-radius-sm: 8px;
+  --theme-radius-input: 10px;
+  --theme-radius-md: 12px;
+  --theme-radius-card: 16px;
+  --theme-radius-full: 9999px;
+
+  /* Shadows */
+  --theme-shadow-sm: 0 2px 8px rgba(10, 27, 77, 0.05);
+  --theme-shadow-card: 0 8px 24px rgba(10, 27, 77, 0.07);
+  --theme-shadow-lg: 0 18px 44px rgba(10, 27, 77, 0.12);
+
+  /* Layout */
+  --theme-container-max: 1200px;
+  --theme-transition: 0.18s ease;
+}
